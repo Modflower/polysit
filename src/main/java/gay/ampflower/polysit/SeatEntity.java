@@ -21,9 +21,11 @@ import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import org.jetbrains.annotations.Nullable;
@@ -154,6 +156,25 @@ public class SeatEntity extends Entity implements PolymerEntity {
 			return;
 		}
 		setYRot(passenger.getYRot());
+	}
+
+	/**
+	 * Moves the dismounting passenger out of the block the seat is inside of.
+	 * <p>
+	 * The seat is a zero-sized entity, so vanilla's default dismount location is
+	 * the seat's own position. For seats which sit inside a block's collision
+	 * (fences are 1.5 blocks tall, the seat is at 1.0), that drops the passenger
+	 * into the block, and they fall through it.
+	 *
+	 * @since 0.9.12
+	 **/
+	@Override
+	public Vec3 getDismountLocationForPassenger(final LivingEntity passenger) {
+		final var fit = CollisionUtil.adjustFit(passenger, this.getX(), this.getY(), this.getZ());
+		if (fit.pose() != null) {
+			passenger.setPose(fit.pose());
+		}
+		return new Vec3(this.getX(), fit.y(), this.getZ());
 	}
 
 	@Override
